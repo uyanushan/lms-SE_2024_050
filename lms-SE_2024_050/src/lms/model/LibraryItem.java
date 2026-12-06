@@ -1,18 +1,22 @@
+
 package lms.model;
+
+import lms.exception.ItemNotAvailableException;
 
 public abstract class LibraryItem implements Loanable {
 
     private String id;
     private String title;
     private boolean isBorrowed;
+    private Member borrower;
 
     public LibraryItem(String id, String title) {
         setId(id);
         setTitle(title);
         this.isBorrowed = false;
+        this.borrower = null;
     }
 
-    // Getters
     public String getId() {
         return id;
     }
@@ -25,7 +29,6 @@ public abstract class LibraryItem implements Loanable {
         return isBorrowed;
     }
 
-    // Setters
     public void setId(String id) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("ID cannot be blank");
@@ -40,35 +43,47 @@ public abstract class LibraryItem implements Loanable {
         this.title = title;
     }
 
-
     @Override
-    public void loan(Member member) {
+    public void loan(Member member) throws ItemNotAvailableException {
 
         if (isBorrowed) {
-            System.out.println(getTitle() + " is already on loan.");
-        }
-        else if (!member.canBorrow()) {
-            System.out.println(
-                    member.getName() + " has reached the borrowing limit."
+            throw new ItemNotAvailableException(
+                    getTitle() + " is already on loan."
             );
         }
-        else {
-            isBorrowed = true;
-            member.incrementBorrowedCount();
 
-            System.out.println(
-                    getTitle() + " loaned to " + member.getName()
+        if (!member.canBorrow()) {
+            throw new ItemNotAvailableException(
+                    member.getName() + " has reached the limit of "
+                            + member.getBorrowLimit() + " items."
             );
         }
+
+        isBorrowed = true;
+        borrower = member;
+        member.incrementBorrowedCount();
+
+        System.out.println(
+                getTitle() + " loaned to " + member.getName()
+        );
     }
-
 
     @Override
-    public void returnItem() {
+    public void returnItem() throws ItemNotAvailableException {
+
+        if (!isBorrowed) {
+            throw new ItemNotAvailableException(
+                    getTitle() + " is not on loan."
+            );
+        }
+
+        borrower.decrementBorrowedCount();
+
         isBorrowed = false;
+        borrower = null;
+
         System.out.println(getTitle() + " returned.");
     }
-
 
     public abstract double calculateLateFee(int daysLate);
 }
