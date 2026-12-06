@@ -1,3 +1,4 @@
+
 package lms.model;
 
 public class Member implements Comparable<Member> {
@@ -8,6 +9,7 @@ public class Member implements Comparable<Member> {
     private final int borrowLimit;
 
     public Member(String memberId, String name, int borrowLimit) {
+
         setMemberId(memberId);
         setName(name);
 
@@ -18,9 +20,8 @@ public class Member implements Comparable<Member> {
         }
 
         this.borrowLimit = borrowLimit;
-        setBorrowedCount(0);
+        this.borrowedCount = 0;
     }
-
 
     public String getMemberId() {
         return memberId;
@@ -37,7 +38,6 @@ public class Member implements Comparable<Member> {
     public int getBorrowLimit() {
         return borrowLimit;
     }
-
 
     public void setMemberId(String memberId) {
         if (memberId == null || memberId.isBlank()) {
@@ -70,10 +70,16 @@ public class Member implements Comparable<Member> {
         setBorrowedCount(borrowedCount + 1);
     }
 
+    // New method for Week 05
+    public void decrementBorrowedCount() {
+        if (borrowedCount > 0) {
+            setBorrowedCount(borrowedCount - 1);
+        }
+    }
+
     public boolean canBorrow() {
         return borrowedCount < borrowLimit;
     }
-
 
     @Override
     public int compareTo(Member other) {
